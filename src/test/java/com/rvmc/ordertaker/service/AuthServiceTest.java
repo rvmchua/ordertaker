@@ -163,6 +163,9 @@ class AuthServiceTest {
                 .role(Role.CUSTOMER)
                 .build();
         when(userRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(user));
+        when(customerRepository.findByUserUserId(1L)).thenReturn(Optional.of(
+                Customer.builder().isActive(true).build()
+        ));
         when(jwtService.generateToken(user)).thenReturn("login-token");
 
         var response = authService.login(
@@ -174,6 +177,62 @@ class AuthServiceTest {
         assertEquals(1L, response.userId());
         assertEquals("customer@example.com", response.email());
         assertEquals("CUSTOMER", response.role());
+    }
+
+    @Test
+    void login_shouldAllowActiveRestaurantOwner() {
+        User user = User.builder()
+                .userId(2L)
+                .email("owner@example.com")
+                .passwordHash(passwordEncoder.encode("password123"))
+                .role(Role.RESTAURANT)
+                .build();
+        when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
+        when(restaurantRepository.findByOwnerUserId(2L)).thenReturn(Optional.of(
+                Restaurant.builder().isActive(true).toDelete(false).build()
+        ));
+        when(jwtService.generateToken(user)).thenReturn("owner-token");
+
+        var response = authService.login(new LoginRequest("owner@example.com", "password123"));
+
+        assertEquals("owner-token", response.accessToken());
+        assertEquals(Role.RESTAURANT.name(), response.role());
+    }
+
+    @Test
+    void login_shouldRejectInactiveCustomer() {
+        User user = User.builder()
+                .userId(1L)
+                .email("customer@example.com")
+                .passwordHash(passwordEncoder.encode("password123"))
+                .role(Role.CUSTOMER)
+                .build();
+        when(userRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(user));
+        when(customerRepository.findByUserUserId(1L)).thenReturn(Optional.of(
+                Customer.builder().isActive(false).build()
+        ));
+
+        assertThrows(InvalidCredentialsException.class,
+                () -> authService.login(new LoginRequest("customer@example.com", "password123")));
+        verifyNoInteractions(jwtService);
+    }
+
+    @Test
+    void login_shouldRejectInactiveRestaurantOwner() {
+        User user = User.builder()
+                .userId(2L)
+                .email("owner@example.com")
+                .passwordHash(passwordEncoder.encode("password123"))
+                .role(Role.RESTAURANT)
+                .build();
+        when(userRepository.findByEmail("owner@example.com")).thenReturn(Optional.of(user));
+        when(restaurantRepository.findByOwnerUserId(2L)).thenReturn(Optional.of(
+                Restaurant.builder().isActive(false).toDelete(false).build()
+        ));
+
+        assertThrows(InvalidCredentialsException.class,
+                () -> authService.login(new LoginRequest("owner@example.com", "password123")));
+        verifyNoInteractions(jwtService);
     }
 
     @Test

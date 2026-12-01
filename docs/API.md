@@ -156,8 +156,25 @@ The operation marks the profile inactive and excluded from public listings.
 
 | Method | Route | Body | Purpose |
 |---|---|---|---|
+| `GET` | `/api/v1/admin/accounts` | — | List customer and restaurant-owner accounts |
+| `GET` | `/api/v1/admin/accounts/{userId}` | — | Inspect one customer or restaurant-owner account |
+| `PATCH` | `/api/v1/admin/accounts/{userId}/deactivate` | — | Deactivate an account |
+| `PATCH` | `/api/v1/admin/accounts/{userId}/reactivate` | — | Reactivate an account |
 | `DELETE` | `/api/v1/admin/restaurants/{restaurantId}` | — | Permanently delete a restaurant |
 | `PATCH` | `/api/v1/admin/restaurants/{restaurantId}/reactivate` | — | Reverse soft deletion |
+
+Account responses contain `userId`, `username`, `email`, `role`, `status`, and
+`displayName`; addresses and credentials are not exposed. Customer status is
+derived from `Customer.isActive`. Restaurant-owner status is derived from the
+restaurant profile and is `SOFT_DELETED` when the restaurant has been soft
+deleted.
+
+Deactivating a restaurant owner makes the restaurant inactive and hidden from
+public listings without changing its soft-delete state. Reactivating an owner
+does not restore a soft-deleted restaurant and returns `409 Conflict` in that
+case. Deactivated customer and restaurant-owner accounts cannot log in again;
+the login response is the same generic `401` used for invalid credentials.
+Already-issued JWTs remain accepted until their configured expiry.
 
 Backend administration hard-deletes the restaurant and its owner account.
 Only the admin route permanently removes the restaurant record.

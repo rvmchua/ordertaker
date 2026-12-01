@@ -1,6 +1,6 @@
 # OrderTaker
 
-OrderTaker is a Java 21 REST API for a local restaurant pickup workflow:
+OrderTaker is a Java 25 LTS REST API for a local restaurant pickup workflow:
 customers register and authenticate, browse restaurants and menus, maintain a
 cart, checkout, and cancel eligible orders; restaurant owners manage their menu
 and advance or cancel incoming orders.
@@ -23,7 +23,7 @@ documentation of implemented and deferred behavior.
 
 ## Technology
 
-- Java 21 and Spring Boot 4.1.1
+- Java 25 LTS and Spring Boot 4.1.1
 - Spring MVC, Spring Security, and Spring Data JPA
 - PostgreSQL 17 and Flyway
 - JJWT 0.13.0
@@ -34,7 +34,7 @@ documentation of implemented and deferred behavior.
 
 ## Quick Start
 
-Prerequisites: JDK 21, Maven (the included wrapper may be used), PostgreSQL, and
+Prerequisites: JDK 25 LTS, Maven (the included wrapper may be used), PostgreSQL, and
 Docker if Compose is preferred.
 
 Set PostgreSQL values:
@@ -59,20 +59,16 @@ CORS_ALLOWED_ORIGINS=http://localhost:5173,https://your-site.netlify.app
 Use the project JDK and run the application:
 
 ```sh
-JAVA_HOME="$HOME/.jdks/temurin-21.0.12.1" \
-PATH="$HOME/.jdks/temurin-21.0.12.1/bin:$PATH" \
 ./mvnw spring-boot:run
 ```
 
 Run all tests:
 
 ```sh
-JAVA_HOME="$HOME/.jdks/temurin-21.0.12.1" \
-PATH="$HOME/.jdks/temurin-21.0.12.1/bin:$PATH" \
 ./mvnw test
 ```
 
-The current suite contains 144 tests and passes. Once running locally, the
+The current suite contains 167 tests and passes. Once running locally, the
 health endpoint is at `/actuator/health`, OpenAPI JSON at `/v3/api-docs`, and
 Swagger UI at `/swagger-ui.html`.
 

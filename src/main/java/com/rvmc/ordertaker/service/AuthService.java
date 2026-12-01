@@ -111,7 +111,7 @@ public class AuthService {
      *
      * @param request login credentials
      * @return authentication response
-     * @throws InvalidCredentialsException if the email or password is invalid
+     * @throws InvalidCredentialsException if credentials are invalid or the account is inactive
      */
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(normalizeEmail(request.email()))
@@ -119,7 +119,25 @@ public class AuthService {
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new InvalidCredentialsException();
         }
+        if (!isAccountActive(user)) {
+            throw new InvalidCredentialsException();
+        }
         return toAuthResponse(user);
+    }
+
+    private boolean isAccountActive(User user) {
+        if (user.getRole() == Role.CUSTOMER) {
+            return customerRepository.findByUserUserId(user.getUserId())
+                    .map(customer -> Boolean.TRUE.equals(customer.getIsActive()))
+                    .orElse(false);
+        }
+        if (user.getRole() == Role.RESTAURANT) {
+            return restaurantRepository.findByOwnerUserId(user.getUserId())
+                    .map(restaurant -> Boolean.TRUE.equals(restaurant.getIsActive())
+                            && !Boolean.TRUE.equals(restaurant.getToDelete()))
+                    .orElse(false);
+        }
+        return true;
     }
 
     private AuthResponse toAuthResponse(User user) {

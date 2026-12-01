@@ -2,7 +2,7 @@
 
 **Repository:** rvmchua/ordertaker  
 **Type:** Backend REST API and capstone portfolio project  
-**Runtime:** Java 21 / Spring Boot 4.1.1  
+**Runtime:** Java 25 LTS / Spring Boot 4.1.1
 **Status:** Implemented MVP with documented deferred enhancements
 
 ## 1. Executive Summary
@@ -209,8 +209,8 @@ service.
 
 ## 12. Deployment
 
-The Dockerfile performs a Maven build in a Java 21 build stage and creates a
-slim Java 21 runtime image. Docker Compose provides PostgreSQL 17 and the API,
+The Dockerfile performs a Maven build in a Java 25 build stage and creates a
+slim Java 25 runtime image. Docker Compose provides PostgreSQL 17 and the API,
 waits for database health, and maps the API port.
 
 Database credentials and JWT signing secrets are supplied outside Git. The

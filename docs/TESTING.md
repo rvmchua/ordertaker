@@ -2,16 +2,13 @@
 
 ## Verification Command
 
-The project is verified with IntelliJ's Temurin Java 21 JDK:
+The project is verified with Java 25 LTS:
 
 ```sh
-JAVA_HOME="$HOME/.jdks/temurin-21.0.12.1" \
-PATH="$HOME/.jdks/temurin-21.0.12.1/bin:$PATH" \
 ./mvnw test
 ```
 
-The Maven wrapper can be used in CI with the Temurin 21 distribution. The
-GitHub Actions workflow runs `./mvnw test`.
+Run the Maven wrapper with a Java 25 LTS JDK selected in `JAVA_HOME` and `PATH`.
 
 ## Current Result
 
