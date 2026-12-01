@@ -47,6 +47,15 @@ printf '\n'
 export POSTGRES_PASS
 ```
 
+For frontend access, set `CORS_ALLOWED_ORIGINS` to a comma-separated list of
+exact origins. The local default is `http://localhost:5173`. In Render, set the
+variable to your local development origin and the exact Netlify site origin,
+for example:
+
+```text
+CORS_ALLOWED_ORIGINS=http://localhost:5173,https://your-site.netlify.app
+```
+
 Use the project JDK and run the application:
 
 ```sh
